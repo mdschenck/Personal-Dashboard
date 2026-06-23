@@ -1,5 +1,6 @@
 const TodosModule = (() => {
   const STORAGE_KEY = 'dashboard_todos';
+  const CELEBRATE_GIFS = ['/images/celebrate-1.gif', '/images/celebrate-2.gif'];
 
   let todos = [];
 
@@ -69,10 +70,38 @@ const TodosModule = (() => {
     render();
   }
 
+  function showCelebration(type) {
+    if (type === 'alldone') {
+      const el = document.getElementById('todo-celebrate-alldone');
+      el.classList.remove('show');
+      void el.offsetWidth;
+      el.classList.add('show');
+      el.addEventListener('animationend', () => el.classList.remove('show'), { once: true });
+    } else {
+      const el = document.getElementById('todo-celebrate');
+      const img = document.getElementById('todo-celebrate-gif');
+      const gif = CELEBRATE_GIFS[Math.floor(Math.random() * CELEBRATE_GIFS.length)];
+      img.src = '';
+      img.src = gif;
+      el.classList.remove('show');
+      void el.offsetWidth;
+      el.classList.add('show');
+      el.addEventListener('animationend', () => el.classList.remove('show'), { once: true });
+    }
+  }
+
   function toggleTodo(index) {
     todos[index].completed = !todos[index].completed;
     save();
     render();
+
+    if (todos[index].completed) {
+      const allDone = todos.length > 0 && todos.every(t => t.completed);
+      showCelebration('single');
+      if (allDone) {
+        setTimeout(() => showCelebration('alldone'), 1900);
+      }
+    }
   }
 
   function deleteTodo(index) {

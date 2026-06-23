@@ -18,10 +18,11 @@
       <div class="card-title-bar"><h2>Weather</h2></div>
       <div class="card-content">
         <div class="search-row">
+          <label for="weather-input" class="sr-only">City</label>
           <input type="text" id="weather-input" placeholder="Enter city..." />
-          <button id="weather-btn">Search</button>
+          <button id="weather-btn" aria-label="Search weather">Search</button>
         </div>
-        <div id="weather-result">
+        <div id="weather-result" aria-live="polite">
           <p class="placeholder">Search a city to see the forecast.</p>
         </div>
       </div>
@@ -32,11 +33,12 @@
       <div class="card-title-bar"><h2>Stocks</h2></div>
       <div class="card-content">
         <div class="search-row">
+          <label for="stock-input" class="sr-only">Stock ticker</label>
           <input type="text" id="stock-input" placeholder="Enter ticker (e.g. AAPL)..." />
-          <button id="stock-btn">Search</button>
+          <button id="stock-btn" aria-label="Add stock to watchlist">Search</button>
         </div>
         <div class="card-scroll">
-          <div id="stocks-result" class="result-area">
+          <div id="stocks-result" class="result-area" aria-live="polite">
             <p class="placeholder">Search a stock symbol to see a quote.</p>
           </div>
           <div id="watchlist" class="watchlist"></div>
@@ -49,13 +51,22 @@
       <div class="card-title-bar"><h2>To Do</h2></div>
       <div class="card-content">
         <div class="search-row">
+          <label for="todo-input" class="sr-only">New task</label>
           <input type="text" id="todo-input" placeholder="Add a new task..." />
-          <button id="todo-btn">Add</button>
+          <button id="todo-btn" aria-label="Add task">Add</button>
         </div>
         <div class="card-scroll">
           <ul id="todo-list"></ul>
           <p id="todo-empty" class="placeholder">No tasks yet. Add one above.</p>
         </div>
+      </div>
+      <!-- Celebration popups — absolutely positioned to bottom-center of this card -->
+      <div id="todo-celebrate" class="todo-celebrate">
+        <img id="todo-celebrate-gif" src="" alt="" />
+      </div>
+      <div id="todo-celebrate-alldone" class="todo-celebrate todo-celebrate-alldone">
+        <span class="todo-alldone-text">All Done!</span>
+        <img src="/images/celebrate-alldone.gif" alt="All done!" />
       </div>
     </section>
   </main>

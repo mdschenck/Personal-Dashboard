@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const path = require('path');
 
 const weatherRoutes = require('./routes/weather');
@@ -9,15 +10,14 @@ const stockRoutes = require('./routes/stocks');
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-app.use(cors());
+app.use(helmet());
+app.use(cors({ origin: 'http://localhost:3001' }));
 app.use(express.json());
 
 // Serve static frontend files
 app.use(express.static(path.join(__dirname, '../public')));
 
 // API routes
-// BUG #1 (Integration): Route mounted at /api/stock (singular)
-// Frontend calls /api/stocks (plural) — causes 404 on all stock requests
 app.use('/api/weather', weatherRoutes);
 app.use('/api/stocks', stockRoutes);
 

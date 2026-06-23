@@ -7,6 +7,12 @@ const StocksModule = (() => {
   let watchlist = [];
   const sparklineInstances = {};
 
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.appendChild(document.createTextNode(String(text)));
+    return div.innerHTML;
+  }
+
   function saveWatchlist() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(watchlist.map(s => s.symbol)));
   }
@@ -38,9 +44,9 @@ const StocksModule = (() => {
     document.getElementById('stocks-result').innerHTML = `
       <div class="stock-widget">
         <div class="stock-header">
-          <span class="stock-symbol">${data.symbol}</span>
+          <span class="stock-symbol">${escapeHtml(data.symbol)}</span>
         </div>
-        <div class="stock-company">${data.companyName}</div>
+        <div class="stock-company">${escapeHtml(data.companyName)}</div>
         <div class="stock-price-row">
           <span class="stock-price">$${data.price.toFixed(2)}</span>
           <span class="stock-change ${changeClass}">
@@ -85,8 +91,8 @@ const StocksModule = (() => {
         <div class="watchlist-item">
           <div class="watchlist-top">
             <div>
-              <div class="watchlist-symbol">${stock.symbol}</div>
-              <div class="watchlist-company">${stock.companyName}</div>
+              <div class="watchlist-symbol">${escapeHtml(stock.symbol)}</div>
+              <div class="watchlist-company">${escapeHtml(stock.companyName)}</div>
             </div>
             <div class="watchlist-right">
               <div class="watchlist-price">$${stock.price.toFixed(2)}</div>
@@ -159,6 +165,8 @@ const StocksModule = (() => {
 
   async function search(symbol) {
     if (!symbol.trim()) return;
+    const btn = document.getElementById('stock-btn');
+    btn.disabled = true;
     showLoading();
 
     try {
@@ -186,8 +194,11 @@ const StocksModule = (() => {
       saveWatchlist();
       renderWatchlist();
       renderSparklines();
+      document.getElementById('stock-input').value = '';
     } catch (err) {
       showError('Unable to connect to the server.');
+    } finally {
+      btn.disabled = false;
     }
   }
 

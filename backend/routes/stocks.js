@@ -63,7 +63,10 @@ router.get('/intraday', async (req, res) => {
       }
     );
 
-    const result = yahooRes.data.chart.result[0];
+    const result = yahooRes.data.chart.result?.[0];
+    if (!result) {
+      return res.json({ symbol: symbol.toUpperCase(), points: [] });
+    }
     const timestamps = result.timestamp || [];
     const closes = result.indicators.quote[0].close || [];
 
@@ -74,7 +77,7 @@ router.get('/intraday', async (req, res) => {
     res.json({ symbol: symbol.toUpperCase(), points });
   } catch (error) {
     console.error('[stocks/intraday]', error.response?.status, error.message);
-    res.status(500).json({ error: 'Failed to fetch intraday data' });
+    res.json({ symbol: symbol?.toUpperCase() ?? '', points: [] });
   }
 });
 

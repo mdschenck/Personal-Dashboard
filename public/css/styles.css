@@ -7,6 +7,15 @@
   padding: 0;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: #0f172a;
@@ -79,6 +88,7 @@ main {
     grid-template-rows: auto;
   }
   #weather-card, #stocks-card, #todos-card { grid-column: 1; grid-row: auto; }
+  .watchlist { flex-direction: column; }
 }
 
 /* ============================================================
@@ -610,6 +620,69 @@ main {
 
 .todo-item.completed .todo-notes {
   opacity: 0.5;
+}
+
+/* ============================================================
+   Todo Celebration Animations
+   ============================================================ */
+#todos-card {
+  position: relative;
+}
+
+.todo-celebrate {
+  position: absolute;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%) translateY(110%);
+  z-index: 50;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+}
+
+.todo-celebrate img {
+  width: 180px;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+}
+
+.todo-celebrate.show {
+  animation: celebratePopUp 1.8s ease forwards;
+}
+
+.todo-celebrate-alldone img {
+  width: 300px;
+}
+
+.todo-alldone-text {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9), 0 0 28px rgba(99, 102, 241, 0.9);
+  margin-bottom: 8px;
+  white-space: nowrap;
+  letter-spacing: 0.03em;
+}
+
+.todo-celebrate-alldone.show {
+  animation: celebrateAlldonePopUp 3.5s ease forwards;
+}
+
+@keyframes celebratePopUp {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(110%); }
+  15%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+  72%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-12px); }
+}
+
+@keyframes celebrateAlldonePopUp {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(110%); }
+  10%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+  78%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-16px); }
 }
 
 /* ============================================================

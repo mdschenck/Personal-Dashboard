@@ -2,7 +2,7 @@
 
 A full-viewport personal dashboard built with vanilla HTML/CSS/JS + Node.js/Express. Displays live weather, stock data, and a persistent to-do list — all in a single dark-themed UI that scales to the browser viewport.
 
-Originally seeded with 4 intentional bugs as a Claude Code training exercise. All bugs have been resolved, and the project has since been extended with visualizations, persistence, and layout improvements.
+Originally seeded with 4 intentional bugs as a Claude Code training exercise. All bugs have been resolved, and the project has since been extended with visualizations, persistence, layout improvements, and animated celebrations on the to-do list.
 
 ---
 
@@ -28,6 +28,8 @@ Originally seeded with 4 intentional bugs as a Claude Code training exercise. Al
 - Add, check off, and delete tasks
 - Each task has an optional notes field (2-line textarea, persists on blur)
 - All tasks and notes persist across page reloads via `localStorage`
+- Animated celebration GIF slides up from the bottom of the panel when a task is checked off (randomly selects 1 of 2 bunnies)
+- When all tasks are completed, a second larger "All Done!" animation plays after the single-item celebration
 
 ### Layout
 - Full-viewport scaling — no page scroll at 1000px+ viewport height
@@ -95,11 +97,15 @@ Personal Dashboard/
 │   ├── index.html              # Dashboard markup
 │   ├── css/
 │   │   └── styles.css          # All styles — dark slate/indigo theme, VP-scaling layout
+│   ├── images/
+│   │   ├── celebrate-1.gif     # Celebration GIF — bunny with peach (single task completion)
+│   │   ├── celebrate-2.gif     # Celebration GIF — cool thumbs-up bunny (single task completion)
+│   │   └── celebrate-alldone.gif  # Celebration GIF — dance party bunny (all tasks complete)
 │   └── js/
 │       ├── app.js              # Entry — initializes all modules, sets date header
 │       ├── weather.js          # Weather search, render, Chart.js hourly chart, Windy map
 │       ├── stocks.js           # Quote search, watchlist, Yahoo Finance sparklines
-│       └── todos.js            # To-do CRUD, notes field, localStorage persistence
+│       └── todos.js            # To-do CRUD, notes field, localStorage persistence, celebration animations
 └── README.md
 ```
 

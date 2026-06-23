@@ -134,6 +134,8 @@ const WeatherModule = (() => {
 
   async function search(city) {
     if (!city.trim()) return;
+    const btn = document.getElementById('weather-btn');
+    btn.disabled = true;
     showLoading();
 
     try {
@@ -149,6 +151,8 @@ const WeatherModule = (() => {
       render(data);
     } catch (err) {
       showError('Unable to connect to the server.');
+    } finally {
+      btn.disabled = false;
     }
   }
 

@@ -140,11 +140,35 @@ Personal Dashboard/
 - **Auth:** None required
 - **WMO codes** mapped to emoji + description strings in `routes/weather.js`
 
-**Backend route:** `GET /api/weather?city=Atlanta`
+**Backend route:** `GET /api/weather/Atlanta`
 
 ---
 
 ## Bug Fix Log
+
+### Code Review Sprint (resolved 2026-06-23)
+
+Full Playwright review (36 tests) identified 10 issues across security, bugs, and accessibility. All 10 were resolved in commit `1a72787`.
+
+| # | Category | File(s) | Issue | Fix |
+|---|----------|---------|-------|-----|
+| 1 | Security | `backend/server.js` | All 4 security headers missing | Installed Helmet; `app.use(helmet())` |
+| 2 | Security | `backend/server.js` | CORS open to all origins | Restricted to `http://localhost:3001` |
+| 3 | Security | `public/js/stocks.js` | Symbol and company name injected via innerHTML | Added `escapeHtml()` to both render functions |
+| 4 | Bug | `public/js/stocks.js` | Stock input not cleared after successful search | Added `input.value = ''` in success path |
+| 5 | Bug | `public/js/weather.js` · `stocks.js` | Search buttons stayed enabled during API calls | `btn.disabled = true/false` with `finally` block |
+| 6 | Bug | `backend/routes/stocks.js` | Intraday route returned 500 on missing/bad data | Graceful fallback returns `{ points: [] }` |
+| 7 | Bug | `public/css/styles.css` | Watchlist cards clipped at mobile widths | Added `flex-direction: column` at ≤960px breakpoint |
+| 8 | Accessibility | `public/index.html` | All 3 search buttons had no `aria-label` | Added descriptive `aria-label` to each button |
+| 9 | Accessibility | `public/index.html` · `styles.css` | No `<label>` elements for any input | Added `.sr-only` labels for all 3 inputs |
+| 10 | Accessibility | `public/index.html` | Result areas not announced to screen readers | Added `aria-live="polite"` to weather and stocks result divs |
+
+**Deferred (not yet addressed):**
+- Input validation on `/api/weather` and `/api/stocks` route parameters
+- Rate limiting on API endpoints
+- Stock up/down state conveyed by color only (colorblind accessibility)
+
+---
 
 ### Original Training Bugs (resolved 2026-06-05)
 

@@ -1,14 +1,14 @@
 # Personal Dashboard
 
-A full-viewport personal dashboard built with vanilla HTML/CSS/JS + Node.js/Express. Displays live weather, stock data, and a persistent to-do list — all in a single dark-themed UI that scales to the browser viewport.
+A full-viewport personal dashboard built with vanilla HTML/CSS/JS + Node.js/Express. Displays live weather, stock data, a persistent to-do list, and a Word Scramble mini-game — all in a single dark-themed UI that scales to the browser viewport.
 
-Originally seeded with 4 intentional bugs as a Claude Code training exercise. All bugs have been resolved, and the project has since been extended with visualizations, persistence, layout improvements, and animated celebrations on the to-do list.
+Originally seeded with 4 intentional bugs as a Claude Code training exercise. All bugs have been resolved, and the project has since been extended with visualizations, persistence, layout improvements, animated celebrations, and a fully-featured Word Scramble game.
 
 ---
 
 ## Features
 
-### Weather
+### 🌤 Weather
 - Search any city to load current conditions and forecast
 - Current snapshot: temperature, feels-like, humidity, wind speed, and condition icon
 - 7-day forecast strip with daily high/low and condition icons
@@ -16,7 +16,7 @@ Originally seeded with 4 intentional bugs as a Claude Code training exercise. Al
 - Embedded Windy weather map (cloud overlay) for the searched location
 - Last searched city persists in `localStorage` and auto-loads on next visit
 
-### Stocks
+### 📈 Stocks
 - Search any ticker symbol (e.g. AAPL, NVDA, SPY) for a full quote
 - Quote widget shows: price, day change, high/low, and previous close
 - Watchlist of 3 configurable stocks displayed as horizontal cards
@@ -24,19 +24,53 @@ Originally seeded with 4 intentional bugs as a Claude Code training exercise. Al
 - Sparkline color is green when up, red when down on the day
 - Watchlist symbols persist to `localStorage`; 3 default symbols on first load: AAPL, MSFT, NVDA
 
-### To-Do List
+### ✅ To-Do List
 - Add, check off, and delete tasks
 - Each task has an optional notes field (2-line textarea, persists on blur)
 - All tasks and notes persist across page reloads via `localStorage`
 - Animated celebration GIF slides up from the bottom of the panel when a task is checked off (randomly selects 1 of 2 bunnies)
 - When all tasks are completed, a second larger "All Done!" animation plays after the single-item celebration
 
-### Layout
+### 🔤 Word Scramble
+A polished casual mini-game with real dictionary words, animated UI, and a full game loop.
+
+**How to play:**
+- Click **Start Game** to begin a 10-word session
+- A scrambled word is shown with a dictionary hint below it
+- Type the unscrambled word into the individual letter boxes
+- The boxes auto-advance as you type; Backspace and Delete navigate back
+
+**Game rules:**
+- 30-second countdown timer per word (turns red and pulses at ≤10s)
+- 3 lives (❤️❤️❤️) — lose one for each wrong answer or timeout
+- Only letters that appear in the word are accepted
+- Each letter may be typed at most as many times as it occurs in the word (e.g. DODO: D and O each allowed twice)
+- One attempt per word — boxes lock on submission
+
+**Scoring & feedback:**
+- Correct answer → boxes flash green, confetti burst, win counter increments
+- Wrong answer → boxes shake red, correct word revealed, life deducted
+- Timeout → same as wrong, with "Time's up!" message
+- Game ends when all 10 words are played or all 3 lives are lost
+
+**Results screen:**
+- Shows correct count, wrong count, accuracy %, and lives remaining
+- Animated count-up for all stats
+- Confetti celebration for accuracy ≥ 70%
+- **Play Again** button starts a fresh session with a new set of words
+
+**Word source:**
+- Words fetched from `random-word-api.herokuapp.com` and validated against `api.dictionaryapi.dev`
+- Obscure words (returning HTTP 404 from the dictionary) are automatically discarded
+- Hints are real dictionary definitions with part-of-speech labels
+- No API keys required for either service
+
+### 📐 Layout
 - Full-viewport scaling — no page scroll at 1000px+ viewport height
-- 2-column grid: weather + stocks stacked left, to-do list full-height right sidebar
-- Rotated 40px title bars for all three sections
-- Header title and date align with dashboard card edges
-- Max-width: 1600px; responsive single-column layout below 960px
+- **3-column equal-width grid:** Weather (full height left) · Stocks + Word Scramble (stacked middle) · To-Do (full height right)
+- Rotated 40px title bars for all four sections
+- Responsive: 2-column grid at ≤1100px, single column at ≤640px
+- Max-width: 1600px
 
 ---
 
@@ -49,6 +83,8 @@ Originally seeded with 4 intentional bugs as a Claude Code training exercise. Al
 | Open-Meteo | https://open-meteo.com | No key required |
 | Yahoo Finance | (unofficial) | No key required — proxied through backend |
 | Finimpulse | https://finimpulse.com | Free signup; token starts with `live_` |
+| Random Word API | https://random-word-api.herokuapp.com | No key required |
+| Free Dictionary API | https://dictionaryapi.dev | No key required |
 
 Only Finimpulse requires a signup.
 
@@ -88,7 +124,8 @@ Personal Dashboard/
 │   ├── server.js               # Express entry point; serves static files + API routes
 │   ├── routes/
 │   │   ├── weather.js          # Geocodes city → fetches current + 7-day + 24h from Open-Meteo
-│   │   └── stocks.js           # Finimpulse quote proxy + Yahoo Finance intraday proxy
+│   │   ├── stocks.js           # Finimpulse quote proxy + Yahoo Finance intraday proxy
+│   │   └── words.js            # Random word fetch → Dictionary API filter → enriched cache
 │   ├── nodemon.json            # 1500ms restart delay (prevents Windows EADDRINUSE on reload)
 │   ├── .env                    # API keys — not committed
 │   ├── .env.example            # Key template
@@ -105,13 +142,32 @@ Personal Dashboard/
 │       ├── app.js              # Entry — initializes all modules, sets date header
 │       ├── weather.js          # Weather search, render, Chart.js hourly chart, Windy map
 │       ├── stocks.js           # Quote search, watchlist, Yahoo Finance sparklines
-│       └── todos.js            # To-do CRUD, notes field, localStorage persistence, celebration animations
+│       ├── todos.js            # To-do CRUD, notes field, localStorage persistence, celebrations
+│       └── wordscramble.js     # Word Scramble game — session flow, timer, letter boxes, animations
 └── README.md
 ```
 
 ---
 
 ## API Reference
+
+### Free Dictionary API — Word Validation & Hints
+
+- **Endpoint:** `GET https://api.dictionaryapi.dev/api/v2/entries/en/:word`
+- **Auth:** None required — CORS-enabled
+- **Returns:** Word definitions, part of speech, phonetics
+- **Used for:** Filtering obscure words (HTTP 404 = discard) and extracting hint text
+- **Rate limit:** ~450 requests per window (shared public limit)
+
+**Backend route:** `GET /api/words`  
+Returns up to 60 enriched `{ word, definition, partOfSpeech }` objects, shuffled on each request.  
+15-minute server-side cache with promise lock to prevent thundering herd.
+
+### Random Word API — Word Source
+
+- **Endpoint:** `GET https://random-word-api.herokuapp.com/word?number=35&length=N`
+- **Auth:** None required
+- **Used for:** Raw word lists (lengths 4–8), then filtered through Dictionary API
 
 ### Finimpulse — Stock Quotes
 
@@ -170,6 +226,20 @@ Full Playwright review (36 tests) identified 10 issues across security, bugs, an
 
 ---
 
+### Word Scramble — Issues Resolved (2026-06-24)
+
+| # | Issue | Fix |
+|---|-------|-----|
+| 1 | Auto-submit never fired | `guess.includes('')` is always `true` in JS — removed; `guess.length` check alone is correct |
+| 2 | Same words appearing each session | Server now shuffles cache on each response; fetch pool increased (35 words/length); TTL reduced to 15 min |
+| 3 | Thundering herd on cache expiry | Added `fetchInProgress` promise lock — concurrent requests await the same fetch |
+| 4 | `advanceWord` potential crash | Changed guard from `TOTAL_WORDS` constant to `sessionWords.length` |
+| 5 | Confetti wrong position | Appended to `.card-content` (has `position:relative`) instead of `.card` |
+| 6 | Duplicate animate functions | `animateCount` + `animateCountPercent` merged into one with `suffix` param |
+| 7 | Per-keystroke DOM queries | `wordFreq` map and `cachedBoxes` array built once per word, reused on every input event |
+
+---
+
 ### Original Training Bugs (resolved 2026-06-05)
 
 | # | Type | File | Bug | Fix |
@@ -193,6 +263,10 @@ Full Playwright review (36 tests) identified 10 issues across security, bugs, an
 
 ## Troubleshooting
 
+**Word Scramble — words not loading**
+- Check DevTools console for `[WordScramble] Failed to load words` — fallback words will be used automatically
+- If the server just started, the first `/api/words` call fetches ~175 words from external APIs; this takes 3–8 seconds
+
 **Stocks return "Failed to fetch stock data"**
 - Check server log for `[stocks] Error:` — the status code is the clue
 - 401 = invalid or missing token; verify at finimpulse.com
@@ -213,3 +287,4 @@ Full Playwright review (36 tests) identified 10 issues across security, bugs, an
 **Todos disappear on refresh**
 - Check DevTools → Application → Local Storage for key `dashboard_todos`
 - Value should be a JSON array string; if it reads `[object Object]` the `JSON.stringify` bug has re-appeared
+

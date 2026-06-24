@@ -13,4 +13,5 @@ document.addEventListener('DOMContentLoaded', () => {
   WeatherModule.init();
   StocksModule.init();
   TodosModule.init();
+  WordScrambleModule.init();
 });

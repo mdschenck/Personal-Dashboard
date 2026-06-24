@@ -55,39 +55,55 @@ header h1 {
 }
 
 /* ============================================================
-   Layout — 2-column grid, scales to viewport
+   Layout — 3-column grid, scales to viewport
    ============================================================ */
 main {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1fr 320px;
-  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
   gap: 16px;
   max-width: 1600px;
   width: 100%;
   margin: 0 auto;
 }
 
-#weather-card { grid-column: 1; grid-row: 1; }
-#stocks-card  { grid-column: 1; grid-row: 2; }
-#todos-card   { grid-column: 2; grid-row: 1 / 3; }
+#weather-card       { grid-column: 1; grid-row: 1 / 3; }
+#stocks-card        { grid-column: 2; grid-row: 1; }
+#word-scramble-card { grid-column: 2; grid-row: 2; }
+#todos-card         { grid-column: 3; grid-row: 1 / 3; }
 
-/* Weather + Stocks + Todos use a side title bar — override card default */
+/* Weather + Stocks + Todos + Word Scramble use a side title bar — override card default */
 #weather-card,
 #stocks-card,
-#todos-card {
+#todos-card,
+#word-scramble-card {
   flex-direction: row;
   padding: 0;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1100px) {
   body { height: auto; overflow-y: auto; }
+  main {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+  }
+  #weather-card       { grid-column: 1; grid-row: 1; }
+  #stocks-card        { grid-column: 2; grid-row: 1; }
+  #word-scramble-card { grid-column: 2; grid-row: 2; }
+  #todos-card         { grid-column: 1; grid-row: 2; }
+}
+
+@media (max-width: 640px) {
   main {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
   }
-  #weather-card, #stocks-card, #todos-card { grid-column: 1; grid-row: auto; }
+  #weather-card, #stocks-card, #todos-card, #word-scramble-card {
+    grid-column: 1;
+    grid-row: auto;
+  }
   .watchlist { flex-direction: column; }
 }
 
@@ -151,10 +167,10 @@ main {
   padding: 24px;
 }
 
-/* Todos sidebar is narrower — tighter horizontal padding to keep form intact */
+/* Todos card — match other cards' content padding */
 #todos-card .card-content {
-  padding-left: 10px;
-  padding-right: 10px;
+  padding-left: 16px;
+  padding-right: 16px;
 }
 
 /* ============================================================
@@ -707,4 +723,485 @@ main {
   display: flex;
   justify-content: center;
   padding: 12px 0;
+}
+
+
+/* ============================================================
+   Word Scramble Game — Phase 3
+   ============================================================ */
+
+/* Card content overrides */
+#word-scramble-card .card-content {
+  position: relative;
+  padding: 14px 16px;
+  overflow: hidden;
+}
+
+/* ── Intro / Start screen ────────────────────────────────── */
+.ws-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 12px;
+  text-align: center;
+  animation: ws-fade-in 0.4s ease;
+}
+
+.ws-intro-icon {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.ws-intro-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #f8fafc;
+  margin: 0;
+}
+
+.ws-intro-desc {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  line-height: 1.6;
+  max-width: 260px;
+}
+
+.ws-intro-desc strong {
+  color: #e2e8f0;
+}
+
+.ws-intro-rules {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ws-intro-rules span {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.ws-start-btn {
+  background: linear-gradient(135deg, #6366f1, #818cf8);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 32px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  margin-top: 4px;
+  box-shadow: 0 4px 14px rgba(99,102,241,0.4);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.ws-start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(99,102,241,0.55);
+}
+
+.ws-start-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(99,102,241,0.3);
+}
+
+/* ── Loading screen ─────────────────────────────────────────── */
+.ws-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 12px;
+}
+
+.ws-loading-text {
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+/* ── Game screen ─────────────────────────────────────────────── */
+.ws-game {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 10px;
+}
+
+/* ── Top bar ─────────────────────────────────────────────────── */
+.ws-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.ws-word-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.ws-of-total {
+  color: #475569;
+}
+
+.ws-lives {
+  display: flex;
+  gap: 2px;
+  font-size: 1rem;
+}
+
+.ws-heart {
+  display: inline-block;
+  transition: transform 0.15s;
+}
+
+.ws-heart--pop {
+  animation: ws-heart-pop 0.5s ease forwards;
+}
+
+.ws-counters {
+  display: flex;
+  gap: 10px;
+}
+
+.ws-counter {
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.ws-counter--win  { color: #4ade80; }
+.ws-counter--loss { color: #f87171; }
+
+/* ── Progress bar ────────────────────────────────────────────── */
+.ws-progress-track {
+  height: 4px;
+  background: #1e293b;
+  border-radius: 2px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.ws-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #6366f1, #818cf8);
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.5s ease;
+}
+
+/* ── Centre area ─────────────────────────────────────────────── */
+.ws-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Timer ring */
+.ws-timer-wrap {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+
+.ws-timer-svg {
+  width: 52px;
+  height: 52px;
+  transform: rotate(-90deg);
+}
+
+.ws-timer-bg {
+  fill: none;
+  stroke: #1e293b;
+  stroke-width: 4;
+}
+
+.ws-timer-arc {
+  fill: none;
+  stroke: #6366f1;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 163.4;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.9s linear, stroke 0.3s;
+}
+
+.ws-timer-arc--urgent {
+  stroke: #f87171;
+}
+
+.ws-timer-num {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1;
+}
+
+.ws-timer-wrap--urgent .ws-timer-num {
+  color: #f87171;
+  animation: ws-pulse 0.8s ease infinite;
+}
+
+/* Hint box */
+.ws-hint-box {
+  width: 100%;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 8px 12px;
+  text-align: center;
+}
+
+.ws-hint-tag {
+  display: block;
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #fbbf24;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.ws-hint-text {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  font-style: italic;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Scrambled word */
+.ws-scrambled-word {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #6366f1;
+  letter-spacing: 0.18em;
+  text-align: center;
+}
+
+.ws-slide-in {
+  animation: ws-slide-in 0.3s ease both;
+}
+
+/* ── Letter boxes ────────────────────────────────────────────── */
+.ws-boxes {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.ws-box {
+  width: 36px;
+  height: 40px;
+  border: 2px solid #334155;
+  border-radius: 7px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  outline: none;
+  caret-color: transparent;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  /* Respect stagger delay set inline */
+  opacity: 0;
+  animation: ws-box-enter 0.25s ease forwards;
+}
+
+.ws-box:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.25);
+}
+
+.ws-box--correct {
+  border-color: #4ade80 !important;
+  background: rgba(74,222,128,0.12) !important;
+  box-shadow: none !important;
+  animation: ws-bounce 0.45s ease forwards !important;
+}
+
+.ws-box--wrong {
+  border-color: #f87171 !important;
+  background: rgba(248,113,113,0.12) !important;
+  box-shadow: none !important;
+  animation: ws-shake 0.45s ease forwards !important;
+}
+
+/* ── Feedback ────────────────────────────────────────────────── */
+.ws-feedback {
+  font-size: 0.82rem;
+  text-align: center;
+  min-height: 1.3em;
+  flex-shrink: 0;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.ws-feedback.success { color: #4ade80; }
+.ws-feedback.error   { color: #f87171; }
+
+/* ── Results screen ──────────────────────────────────────────── */
+.ws-results {
+  position: absolute;
+  inset: 0;
+  background: #1e293b;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: ws-fade-in 0.4s ease;
+  z-index: 10;
+  gap: 16px;
+}
+
+.ws-results-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #f8fafc;
+  text-align: center;
+  margin: 0;
+}
+
+.ws-results-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+.ws-result-item {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ws-result-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #6366f1;
+  line-height: 1;
+}
+
+.ws-result-value--win  { color: #4ade80; }
+.ws-result-value--loss { color: #f87171; }
+
+.ws-result-hearts {
+  font-size: 1rem;
+}
+
+.ws-result-label {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.ws-play-again-btn {
+  background: #6366f1;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 28px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  white-space: nowrap;
+}
+
+.ws-play-again-btn:hover {
+  background: #4f46e5;
+  transform: translateY(-1px);
+}
+
+.ws-play-again-btn:active {
+  transform: translateY(0);
+}
+
+/* ── Confetti ────────────────────────────────────────────────── */
+.ws-confetti {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 2px;
+  opacity: 1;
+  animation: ws-confetti-fall 0.9s ease forwards;
+}
+
+/* ── Keyframe Animations ─────────────────────────────────────── */
+
+@keyframes ws-slide-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ws-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes ws-box-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ws-bounce {
+  0%   { transform: scaleY(1); }
+  30%  { transform: scaleY(1.2); }
+  60%  { transform: scaleY(0.92); }
+  100% { transform: scaleY(1); }
+}
+
+@keyframes ws-shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-5px); }
+  40%      { transform: translateX(5px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+
+@keyframes ws-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+@keyframes ws-heart-pop {
+  0%   { transform: scale(1); opacity: 1; }
+  40%  { transform: scale(1.4); opacity: 1; }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+@keyframes ws-confetti-fall {
+  0%   { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translateY(-70px) rotate(420deg) scale(0.5); }
 }

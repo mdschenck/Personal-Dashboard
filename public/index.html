@@ -69,12 +69,112 @@
         <img src="/images/celebrate-alldone.gif" alt="All done!" />
       </div>
     </section>
+    <!-- Word Scramble Section -->
+    <section class="card" id="word-scramble-card">
+      <div class="card-title-bar"><h2>Scramble</h2></div>
+      <div class="card-content ws-card-content">
+
+        <!-- Intro / start screen -->
+        <div id="ws-intro" class="ws-intro">
+          <div class="ws-intro-icon">🔤</div>
+          <h3 class="ws-intro-title">Word Scramble</h3>
+          <p class="ws-intro-desc">Unscramble <strong>10 words</strong> before the timer runs out.<br/>You have <strong>3 lives</strong> — use them wisely!</p>
+          <div class="ws-intro-rules">
+            <span>⏱ 30s per word</span>
+            <span>❤️ 3 lives</span>
+            <span>💡 hints included</span>
+          </div>
+          <button class="ws-start-btn" id="ws-start-btn" aria-label="Start the Word Scramble game">Start Game</button>
+        </div>
+
+        <!-- Loading screen -->
+        <div id="ws-loading" class="ws-loading">
+          <div class="spinner"></div>
+          <p class="ws-loading-text">Loading words…</p>
+        </div>
+
+        <!-- Game screen -->
+        <div id="ws-game" class="ws-game" style="display:none">
+
+          <!-- Top bar: progress label | hearts | counters -->
+          <div class="ws-top-bar">
+            <div class="ws-word-label">Word <span id="ws-word-num">1</span> <span class="ws-of-total">of 10</span></div>
+            <div class="ws-lives" id="ws-lives"></div>
+            <div class="ws-counters">
+              <span class="ws-counter ws-counter--win" title="Correct">✓ <span id="ws-wins">0</span></span>
+              <span class="ws-counter ws-counter--loss" title="Wrong">✗ <span id="ws-losses">0</span></span>
+            </div>
+          </div>
+
+          <!-- Progress bar -->
+          <div class="ws-progress-track" role="progressbar" aria-label="Game progress">
+            <div class="ws-progress-fill" id="ws-progress-fill"></div>
+          </div>
+
+          <!-- Centre: timer + hint + scrambled word -->
+          <div class="ws-center">
+
+            <!-- Circular countdown timer -->
+            <div class="ws-timer-wrap" id="ws-timer-wrap">
+              <svg class="ws-timer-svg" viewBox="0 0 60 60" aria-hidden="true">
+                <circle class="ws-timer-bg" cx="30" cy="30" r="26"/>
+                <circle class="ws-timer-arc" id="ws-timer-arc" cx="30" cy="30" r="26"/>
+              </svg>
+              <span class="ws-timer-num" id="ws-timer-num">30</span>
+            </div>
+
+            <!-- Hint box -->
+            <div class="ws-hint-box">
+              <span class="ws-hint-tag">hint</span>
+              <p class="ws-hint-text" id="ws-hint-text">—</p>
+            </div>
+
+            <!-- Scrambled word -->
+            <div class="ws-scrambled-word" id="ws-scrambled-word" aria-label="Scrambled word"></div>
+
+          </div>
+
+          <!-- Letter input boxes -->
+          <div class="ws-boxes" id="ws-boxes" role="group" aria-label="Enter the unscrambled word"></div>
+
+          <!-- Feedback message -->
+          <div class="ws-feedback" id="ws-feedback" aria-live="polite"></div>
+
+        </div><!-- /#ws-game -->
+
+        <!-- Results screen (absolute overlay) -->
+        <div id="ws-results" class="ws-results" style="display:none">
+          <h3 class="ws-results-title" id="ws-results-title">Great Game! 🎉</h3>
+          <div class="ws-results-grid">
+            <div class="ws-result-item">
+              <span class="ws-result-value ws-result-value--win" id="ws-result-correct">0</span>
+              <span class="ws-result-label">Correct</span>
+            </div>
+            <div class="ws-result-item">
+              <span class="ws-result-value ws-result-value--loss" id="ws-result-wrong">0</span>
+              <span class="ws-result-label">Wrong</span>
+            </div>
+            <div class="ws-result-item">
+              <span class="ws-result-value" id="ws-result-accuracy">0%</span>
+              <span class="ws-result-label">Accuracy</span>
+            </div>
+            <div class="ws-result-item">
+              <span class="ws-result-value ws-result-hearts" id="ws-result-lives">❤️❤️❤️</span>
+              <span class="ws-result-label">Lives Left</span>
+            </div>
+          </div>
+          <button class="ws-play-again-btn" id="ws-play-again-btn" aria-label="Play again">Play Again 🎮</button>
+        </div>
+
+      </div>
+    </section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
   <script src="/js/weather.js"></script>
   <script src="/js/stocks.js"></script>
   <script src="/js/todos.js"></script>
+  <script src="/js/wordscramble.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>

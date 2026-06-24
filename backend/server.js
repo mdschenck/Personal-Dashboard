@@ -6,6 +6,7 @@ const path = require('path');
 
 const weatherRoutes = require('./routes/weather');
 const stockRoutes = require('./routes/stocks');
+const wordsRoutes = require('./routes/words');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -20,6 +21,7 @@ app.use(express.static(path.join(__dirname, '../public')));
 // API routes
 app.use('/api/weather', weatherRoutes);
 app.use('/api/stocks', stockRoutes);
+app.use('/api/words', wordsRoutes);
 
 // Fallback: serve index.html for any non-API route
 app.get('*', (req, res) => {

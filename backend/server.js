@@ -11,7 +11,16 @@ const wordsRoutes = require('./routes/words');
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+      // Chart.js is loaded from jsDelivr; Windy map is embedded via iframe.
+      'script-src': ["'self'", 'https://cdn.jsdelivr.net'],
+      'frame-src': ["'self'", 'https://embed.windy.com'],
+    },
+  },
+}));
 app.use(cors({ origin: 'http://localhost:3001' }));
 app.use(express.json());
 
